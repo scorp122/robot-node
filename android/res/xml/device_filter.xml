@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- USB devices that make Android offer Robot Node: flight controllers and USB-serial adapters. -->
+<resources>
+    <usb-device vendor-id="9900" />   <!-- 0x26AC 3D Robotics / PX4 (Pixhawk) -->
+    <usb-device vendor-id="4617" />   <!-- 0x1209 pid.codes (ArduPilot boards) -->
+    <usb-device vendor-id="11694" />  <!-- 0x2DAE CubePilot -->
+    <usb-device vendor-id="12642" />  <!-- 0x3162 Holybro -->
+    <usb-device vendor-id="1155" />   <!-- 0x0483 STMicroelectronics (many flight controllers) -->
+    <usb-device vendor-id="1027" />   <!-- 0x0403 FTDI -->
+    <usb-device vendor-id="4292" />   <!-- 0x10C4 Silicon Labs CP210x -->
+    <usb-device vendor-id="6790" />   <!-- 0x1A86 QinHeng CH340/CH9102 -->
+    <usb-device vendor-id="1659" />   <!-- 0x067B Prolific PL2303 -->
+</resources>

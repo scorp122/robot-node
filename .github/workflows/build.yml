@@ -1,0 +1,41 @@
+name: Build APK
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends openjdk-17-jdk-headless aapt dalvik-exchange zipalign apksigner curl unzip
+
+      - name: Cache downloaded build inputs
+        uses: actions/cache@v4
+        with:
+          path: android/.deps
+          key: deps-${{ hashFiles('android/build.sh') }}
+
+      - name: Build the APK
+        working-directory: android
+        run: ./build.sh
+
+      - name: Run tests (core and MAVLink)
+        run: |
+          pip install pymavlink
+          tests/run_tests.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RobotNode-apk
+          path: android/RobotNode.apk

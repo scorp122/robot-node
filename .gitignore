@@ -1,0 +1,21 @@
+# build output and downloaded build inputs
+android/.deps/
+android/build/
+tests/build/
+*.apk
+*.idsig
+
+# signing keys: never commit these
+*.jks
+*.keystore
+
+# Python, Node, editors
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

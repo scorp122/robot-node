@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Robot Node</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="app" id="app">
+
+  <header class="bar">
+    <div class="ident">
+      <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/><circle cx="12" cy="12" r="3.2"/></svg>
+      <span id="robotName">Robot Node</span>
+    </div>
+    <ul class="annunciators" aria-label="Status">
+      <li class="ann" id="annLink" data-s="off" title="Connection from this page to the robot phone">Phone</li>
+      <li class="ann" id="annFc" data-s="off" title="MAVLink link from the phone to the flight controller">Flight controller</li>
+      <li class="ann" id="annGps" data-s="off">GPS</li>
+      <li class="ann" id="annBat" data-s="off">Battery</li>
+    </ul>
+    <div class="bar-tools">
+      <button class="quiet more-btn" id="moreBtn" type="button" aria-expanded="false">Camera and messages</button>
+      <button class="quiet" id="settingsBtn" type="button">Settings</button>
+      <button class="quiet" id="themeBtn" type="button" aria-pressed="false">Night</button>
+      <button class="estop" id="estopBtn" type="button" disabled><span class="fill"></span><span class="txt">Emergency stop</span></button>
+    </div>
+  </header>
+
+  <div class="banner" id="banner" role="alert" hidden></div>
+
+  <main class="deck">
+    <section class="view" id="view" aria-label="Live camera">
+      <img id="video" alt="Live camera with detected objects">
+      <canvas id="hud" aria-hidden="true"></canvas>
+      <p class="video-note" id="videoNote" hidden></p>
+    </section>
+
+    <section class="sticks" id="sticks" aria-label="Sticks" hidden>
+      <div class="pad" id="padL" data-x="y" data-y="u">
+        <div class="knob"></div>
+        <span class="pad-label" id="padLLabel">Up, down and turn</span>
+      </div>
+      <p class="sticks-hint" id="sticksHint"></p>
+      <div class="pad" id="padR" data-x="r" data-y="f">
+        <div class="knob"></div>
+        <span class="pad-label" id="padRLabel">Move</span>
+      </div>
+    </section>
+
+    <aside class="side">
+    <section class="flight" aria-label="Flight">
+      <div class="control" id="controlBox" data-s="view">
+        <p id="controlText">Viewing only</p>
+        <button id="controlBtn" type="button">Take control</button>
+      </div>
+
+      <div class="vehicle-line">
+        <span class="armed" id="armedTag" data-s="off">Disarmed</span>
+        <label class="mode">
+          <span>Flight mode</span>
+          <select id="modeSel" disabled></select>
+        </label>
+      </div>
+
+      <div class="actions">
+        <button class="act hold" id="armBtn" type="button" data-cmd="ARM" disabled><span class="fill"></span><span class="txt">Arm</span></button>
+        <div class="act-takeoff" id="takeoffBox">
+          <button class="act hold" id="takeoffBtn" type="button" data-cmd="TAKEOFF" disabled><span class="fill"></span><span class="txt">Take off</span></button>
+          <label><span class="sr">Take-off height</span>
+            <select id="takeoffAlt">
+              <option value="2">2 m</option><option value="3">3 m</option><option value="5" selected>5 m</option>
+              <option value="10">10 m</option><option value="20">20 m</option><option value="30">30 m</option>
+            </select>
+          </label>
+        </div>
+        <button class="act wide" id="holdBtn" type="button" data-cmd="HOLD" disabled><span class="txt">Hold position</span></button>
+        <button class="act hold" id="rtlBtn" type="button" data-cmd="RTL" disabled><span class="fill"></span><span class="txt">Return home</span></button>
+        <button class="act hold" id="landBtn" type="button" data-cmd="LAND" disabled><span class="fill"></span><span class="txt">Land</span></button>
+      </div>
+      <p class="tip" id="actionTip">Press and hold a button to confirm it.</p>
+
+      <div class="sticks-setup">
+        <label class="switch"><input type="checkbox" id="sticksToggle"><span>Fly with sticks</span></label>
+        <label class="sens"><span>Sensitivity</span><input type="range" id="sens" min="20" max="100" step="5" value="50"><output id="sensOut">50%</output></label>
+      </div>
+
+      <dl class="readouts" id="readouts">
+        <div><dt>Altitude</dt><dd id="rAlt">–</dd></div>
+        <div><dt>Speed</dt><dd id="rSpd">–</dd></div>
+        <div><dt>Climb</dt><dd id="rClimb">–</dd></div>
+        <div><dt>Heading</dt><dd id="rHdg">–</dd></div>
+        <div><dt>To home</dt><dd id="rHome">–</dd></div>
+        <div><dt>Battery</dt><dd id="rBat">–</dd></div>
+      </dl>
+    </section>
+
+    <section class="log" aria-label="Messages">
+      <h2>Messages</h2>
+      <ol id="messages" aria-live="polite"></ol>
+    </section>
+    </aside>
+
+    <section class="camera" aria-label="Camera">
+      <div class="lenses" id="lenses" role="group" aria-label="Lens"></div>
+      <label class="zoom"><span>Zoom</span><input type="range" id="zoom" min="0" max="1000" value="0"><output id="zoomOut">1x</output></label>
+      <p class="lens-in-use" id="lensInUse"></p>
+      <div class="cam-tools">
+        <label class="switch"><input type="checkbox" id="detToggle" checked><span>Detect objects</span></label>
+        <div class="seg" role="group" aria-label="Frame rate">
+          <button type="button" data-fps="10">10 fps</button><button type="button" data-fps="15">15 fps</button><button type="button" data-fps="20">20 fps</button>
+        </div>
+        <button class="quiet" id="videoBtn" type="button">Pause video</button>
+        <a class="quiet button-like" id="snapBtn" href="snapshot.jpg" download>Save photo</a>
+      </div>
+      <ul class="objects" id="objects" aria-label="Detected objects"></ul>
+    </section>
+
+
+  </main>
+
+  <dialog id="killDlg" aria-labelledby="killTitle">
+    <form method="dialog">
+      <h2 id="killTitle">Stop the motors now?</h2>
+      <p>The motors stop immediately, even in the air. A flying drone will fall. Use this only to prevent harm.</p>
+      <div class="dlg-actions">
+        <button value="cancel" class="quiet">Keep flying</button>
+        <button value="kill" class="danger" id="killConfirm">Stop motors</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="takeoverDlg" aria-labelledby="takeoverTitle">
+    <form method="dialog">
+      <h2 id="takeoverTitle">Take over control?</h2>
+      <p id="takeoverText"></p>
+      <div class="dlg-actions">
+        <button value="cancel" class="quiet">Cancel</button>
+        <button value="take">Take over</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="tokenDlg" aria-labelledby="tokenTitle">
+    <form method="dialog" id="tokenForm">
+      <h2 id="tokenTitle">Enter the access token</h2>
+      <p>This robot asks for the token set in the Robot Node app on the phone.</p>
+      <input id="tokenInput" type="password" autocomplete="current-password" required aria-label="Token">
+      <div class="dlg-actions"><button value="ok">Connect</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="settingsDlg" aria-labelledby="settingsTitle">
+    <form method="dialog" id="settingsForm">
+      <h2 id="settingsTitle">Settings</h2>
+      <fieldset>
+        <legend>If the robot stops hearing from this page</legend>
+        <p class="fine">With the vehicle armed and you in control, the phone acts when it hears nothing from this page.</p>
+        <label>Do this
+          <select id="fsAction">
+            <option value="AUTO">Best for the vehicle (return home, or land without GPS; rovers and boats hold)</option>
+            <option value="RTL">Return home</option>
+            <option value="LAND">Land</option>
+            <option value="HOLD">Hold position</option>
+            <option value="NONE">Nothing</option>
+          </select>
+        </label>
+        <label>After
+          <select id="fsSeconds">
+            <option value="3">3 seconds</option><option value="5">5 seconds</option><option value="10">10 seconds</option>
+            <option value="20">20 seconds</option><option value="30">30 seconds</option>
+          </select>
+        </label>
+      </fieldset>
+      <fieldset>
+        <legend>Display</legend>
+        <label class="switch"><input type="checkbox" id="hudToggle" checked><span>Flight instruments over the video</span></label>
+      </fieldset>
+      <p class="fine">Keyboard: W A S D move, Q E turn, R F up and down, Space centres the sticks. A gamepad works too (left stick height and turn, right stick move).</p>
+      <div class="dlg-actions"><button value="cancel" class="quiet">Close</button><button value="save">Save</button></div>
+    </form>
+  </dialog>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

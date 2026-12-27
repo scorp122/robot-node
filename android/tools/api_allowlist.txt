@@ -1,0 +1,10 @@
+# APIs newer than the minimum (Android 10, API 29). Each is used only behind a Build.VERSION.SDK_INT check.
+# Format: owner/class.member  (as printed by api_check.py, with / separators)
+
+# Android 11 (30): zoom ratio, thermal headroom, foreground service type "camera"
+android/hardware/camera2/CameraCharacteristics.CONTROL_ZOOM_RATIO_RANGE
+android/hardware/camera2/CaptureRequest.CONTROL_ZOOM_RATIO
+android/os/PowerManager.getThermalHeadroom
+
+# Android 12 (31): notification shown immediately for the foreground service
+android/app/Notification$Builder.setForegroundServiceBehavior
